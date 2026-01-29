@@ -98,7 +98,7 @@ import { useRoute } from 'vue-router'
 import { apiService, WebSocketService, storageService } from '@/services/api'
 
 const route = useRoute()
-const gameId = route.params.gameId
+const gameId = route.params.id || route.params.gameId
 
 const game = ref(null)
 const connecting = ref(true)

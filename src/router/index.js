@@ -34,11 +34,17 @@ const router = createRouter({
       meta: { requiresAuth: true }
     },
     {
-      path: '/partie/:gameId',
-      name: 'partie',
+      path: '/games/:id',
+      name: 'game',
       component: () => import('../views/PartieView.vue'),
       props: true,
       meta: { requiresAuth: true }
+    },
+    {
+      path: '/partie/:gameId',
+      redirect: to => {
+        return { name: 'game', params: { id: to.params.gameId } }
+      }
     }
   ]
 })

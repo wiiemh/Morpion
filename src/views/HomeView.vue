@@ -8,9 +8,9 @@
     </div>
     
     <div class="menu-options">
-      <router-link to="/creer-partie" class="btn btn-primary btn-block">
-        ➕ Créer une Nouvelle Partie
-      </router-link>
+      <button @click="createGame" class="btn btn-primary btn-block" :disabled="loading">
+        {{ loading ? 'Création...' : '➕ Créer une Nouvelle Partie' }}
+      </button>
       
       <router-link to="/rejoindre-partie" class="btn btn-primary btn-block">
         🎯 Rejoindre une Partie
@@ -24,17 +24,23 @@
         🚪 Se déconnecter
       </button>
     </div>
+    
+    <div v-if="error" class="alert alert-error" style="margin-top: 20px;">
+      {{ error }}
+    </div>
   </div>
 </template>
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { storageService } from '@/services/api'
+import { storageService, apiService } from '@/services/api'
 
 const router = useRouter()
 const apiKey = ref('')
 const profile = ref({})
+const loading = ref(false)
+const error = ref('')
 
 const maskedApiKey = computed(() => {
   if (!apiKey.value) return ''
@@ -42,6 +48,27 @@ const maskedApiKey = computed(() => {
   if (key.length <= 8) return key
   return key.substring(0, 4) + '...' + key.substring(key.length - 4)
 })
+
+const createGame = async () => {
+  loading.value = true
+  error.value = ''
+  
+  try {
+    // Appel POST Ajax sur /api/games
+    const response = await apiService.createGame()
+    
+    // Extraire l'id de la partie
+    const gameId = response.id
+    
+    // Rediriger vers /games/:id
+    router.push({ name: 'game', params: { id: gameId } })
+  } catch (err) {
+    console.error('Erreur lors de la création de la partie:', err)
+    error.value = 'Impossible de créer la partie. Vérifiez votre connexion.'
+  } finally {
+    loading.value = false
+  }
+}
 
 const handleLogout = () => {
   if (confirm('Voulez-vous vraiment vous déconnecter ?')) {
