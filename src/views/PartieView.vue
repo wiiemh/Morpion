@@ -10,7 +10,7 @@
     
     <!-- Erreur -->
     <div v-if="error" class="alert alert-error">
-      ❌ {{ error }}
+     {{ error }}
       <router-link to="/" class="btn btn-secondary" style="margin-top: 15px;">
         ← Retour au Menu
       </router-link>

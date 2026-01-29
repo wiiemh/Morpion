@@ -1,36 +1,61 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import HomeView from '../views/HomeView.vue'
+import { storageService } from '@/services/api'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     {
       path: '/',
+      name: 'login',
+      component: () => import('../views/LoginView.vue')
+    },
+    {
+      path: '/home',
       name: 'home',
-      component: HomeView
+      component: () => import('../views/HomeView.vue'),
+      meta: { requiresAuth: true }
     },
     {
       path: '/profil',
       name: 'profil',
-      component: () => import('../views/ProfilView.vue')
+      component: () => import('../views/ProfilView.vue'),
+      meta: { requiresAuth: true }
     },
     {
       path: '/creer-partie',
       name: 'creer-partie',
-      component: () => import('../views/CreerPartieView.vue')
+      component: () => import('../views/CreerPartieView.vue'),
+      meta: { requiresAuth: true }
     },
     {
       path: '/rejoindre-partie',
       name: 'rejoindre-partie',
-      component: () => import('../views/RejoindrePartieView.vue')
+      component: () => import('../views/RejoindrePartieView.vue'),
+      meta: { requiresAuth: true }
     },
     {
       path: '/partie/:gameId',
       name: 'partie',
       component: () => import('../views/PartieView.vue'),
-      props: true
+      props: true,
+      meta: { requiresAuth: true }
     }
   ]
+})
+
+// Navigation guard pour vérifier l'API Key
+router.beforeEach((to, from, next) => {
+  const apiKey = storageService.getApiKey()
+  
+  if (to.meta.requiresAuth && !apiKey) {
+    // Si la route nécessite une authentification et qu'il n'y a pas d'API Key
+    next({ name: 'login' })
+  } else if (to.name === 'login' && apiKey) {
+    // Si l'utilisateur a déjà une API Key et essaie d'accéder à la page de login
+    next({ name: 'home' })
+  } else {
+    next()
+  }
 })
 
 export default router

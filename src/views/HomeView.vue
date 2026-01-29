@@ -2,6 +2,11 @@
   <div class="container">
     <h1>🎮 Morpion en Ligne</h1>
     
+    <div class="user-info">
+      <p><strong>Clé API:</strong> {{ maskedApiKey }}</p>
+      <p v-if="profile.name"><strong>Joueur:</strong> {{ profile.name }}</p>
+    </div>
+    
     <div class="menu-options">
       <router-link to="/creer-partie" class="btn btn-primary btn-block">
         ➕ Créer une Nouvelle Partie
@@ -14,21 +19,36 @@
       <router-link to="/profil" class="btn btn-secondary btn-block">
         👤 Éditer mon Profil
       </router-link>
-    </div>
-    
-    <div class="card" style="margin-top: 30px;">
-      <p><strong>API Key:</strong> {{ apiKey }}</p>
-      <p v-if="profile.name"><strong>Profil:</strong> {{ profile.name }}</p>
+      
+      <button @click="handleLogout" class="btn btn-secondary btn-block logout-btn">
+        🚪 Se déconnecter
+      </button>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import { storageService } from '@/services/api'
 
+const router = useRouter()
 const apiKey = ref('')
 const profile = ref({})
+
+const maskedApiKey = computed(() => {
+  if (!apiKey.value) return ''
+  const key = apiKey.value
+  if (key.length <= 8) return key
+  return key.substring(0, 4) + '...' + key.substring(key.length - 4)
+})
+
+const handleLogout = () => {
+  if (confirm('Voulez-vous vraiment vous déconnecter ?')) {
+    storageService.clearApiKey()
+    router.push('/')
+  }
+}
 
 onMounted(() => {
   apiKey.value = storageService.getApiKey()
@@ -37,18 +57,34 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.menu-options {
-  display: flex;
-  flex-direction: column;
-  gap: 15px;
-}
-
-.card {
+.user-info {
+  background: #f8fafc;
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 24px;
+  border: 1px solid #e2e8f0;
   text-align: left;
 }
 
-.card p {
-  margin: 8px 0;
-  color: #555;
+.user-info p {
+  margin: 6px 0;
+  color: #475569;
+  font-size: 0.95rem;
+}
+
+.menu-options {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.logout-btn {
+  margin-top: 8px;
+  border: 1.5px solid #e2e8f0;
+}
+
+.logout-btn:hover {
+  border-color: #cbd5e1;
+  background: #f1f5f9;
 }
 </style>
