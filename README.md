@@ -152,6 +152,6 @@ Ce projet a été développé dans le cadre du module **"Développement Web Clie
 
 **Enseignant** : Cyril Rouyer
 
-## 📄 Licence
+## Licence
 
 Projet à usage éducatif.
