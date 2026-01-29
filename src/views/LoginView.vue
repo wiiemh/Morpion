@@ -106,13 +106,20 @@ const handleLogin = async () => {
   loading.value = true
 
   try {
-    // Sauvegarder la clé API
+    // Configurer temporairement la clé API pour la tester
     storageService.setApiKey(apiKey.value)
     
+    // Tester la clé en créant une partie de test
+    await apiService.createGame()
+    
+    // Si on arrive ici, la clé est valide
     // Rediriger vers la page d'accueil
     router.push('/home')
   } catch (err) {
-    error.value = 'Erreur lors de la connexion'
+    // La clé est invalide, on la retire
+    storageService.clearApiKey()
+    console.error('Erreur de validation:', err)
+    error.value = 'Clé API invalide. Veuillez vérifier votre clé ou en créer une nouvelle.'
   } finally {
     loading.value = false
   }
